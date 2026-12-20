@@ -1,7 +1,8 @@
 # Agent instructions
 
 nojutsu-mcp: Hermes MCP for the Nojutsu household board. Post bill
-identities only (no amounts). Deckprism remains the bank window.
+identities, goals, projects, and catalog tools (no amounts). Deckprism
+remains the bank window.
 
 Follow org defaults: https://github.com/DataKnifeAI/.github/blob/main/AGENTS.md
 Shared skills: https://github.com/DataKnifeAI/agent-skills

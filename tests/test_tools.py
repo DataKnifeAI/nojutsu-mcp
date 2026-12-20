@@ -10,7 +10,21 @@ from nojutsu_mcp.tools import TOOL_NAMES, ToolError, delete_bill, healthcheck, l
 
 def test_registered_tool_names() -> None:
     assert registered_tool_names() == TOOL_NAMES
-    assert TOOL_NAMES == ("list_bills", "post_bill", "delete_bill", "healthcheck")
+    assert TOOL_NAMES == (
+        "list_bills",
+        "post_bill",
+        "delete_bill",
+        "list_goals",
+        "post_goal",
+        "delete_goal",
+        "list_projects",
+        "post_project",
+        "delete_project",
+        "list_tools",
+        "post_tool",
+        "delete_tool",
+        "healthcheck",
+    )
 
 
 def test_post_bill_round_trip(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
