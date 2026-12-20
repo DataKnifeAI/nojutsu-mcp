@@ -92,3 +92,24 @@ def test_delete_tool(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     post_tool(id="tmp", name="Tmp")
     assert delete_tool("tmp")["deleted"] == "tmp"
     assert list_tools()["items"] == []
+
+
+def test_post_goal_omits_due(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _board_env(tmp_path, monkeypatch)
+    posted = post_goal(id="later", name="Later")
+    assert "due" not in posted
+    assert list_goals()["items"][0]["id"] == "later"
+
+
+def test_post_goal_rejects_impossible_date(
+    tmp_path: Path, monkeypatch: pytest.MonkeyPatch
+) -> None:
+    _board_env(tmp_path, monkeypatch)
+    with pytest.raises(ToolError, match="due must be YYYY-MM-DD"):
+        post_goal(id="x", name="X", due="2026-02-31")
+
+
+def test_post_tool_rejects_http(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    _board_env(tmp_path, monkeypatch)
+    with pytest.raises(ToolError, match="https"):
+        post_tool(id="x", name="X", url="http://example.invalid/")

@@ -73,7 +73,9 @@ def register_tools(mcp: FastMCP) -> None:
 
     @mcp.tool(
         name="post_goal",
-        description="Upsert a goal (id, name, due YYYY-MM-DD, optional tasks). No amounts.",
+        description=(
+            "Upsert a goal (id, name, optional due YYYY-MM-DD, optional tasks). No amounts."
+        ),
     )
     def tool_post_goal(
         id: str,
@@ -106,7 +108,9 @@ def register_tools(mcp: FastMCP) -> None:
 
     @mcp.tool(
         name="post_project",
-        description="Upsert a project (id, name, due YYYY-MM-DD, optional tasks). No amounts.",
+        description=(
+            "Upsert a project (id, name, optional due YYYY-MM-DD, optional tasks). No amounts."
+        ),
     )
     def tool_post_project(
         id: str,

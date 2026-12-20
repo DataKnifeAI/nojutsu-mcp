@@ -9,9 +9,9 @@ Skip-graphic: no README hero yet.
 | Tool | Does |
 |------|------|
 | `list_bills` / `post_bill` / `delete_bill` | Bill identities (`place`, `cadence`, `dueDay`, `match`) |
-| `list_goals` / `post_goal` / `delete_goal` | Goals (`due` YYYY-MM-DD, optional `tasks`) |
+| `list_goals` / `post_goal` / `delete_goal` | Goals (optional `due` YYYY-MM-DD, optional `tasks`) |
 | `list_projects` / `post_project` / `delete_project` | Projects (same shape as goals) |
-| `list_tools` / `post_tool` / `delete_tool` | Catalog tools (optional `url`) |
+| `list_tools` / `post_tool` / `delete_tool` | Catalog tools (optional `https` url) |
 | `healthcheck` | Paths and counts |
 
 Stores: `NOJUTSU_MCP_BILLS_FILE` / `GOALS` / `PROJECTS` / `TOOLS`, else `~/.config/nojutsu-mcp/{kind}.json`. Same item shapes as Nojutsu `site/bills.json` and `site/catalog.json`. Laptop stdio; live board merge is a later pair.

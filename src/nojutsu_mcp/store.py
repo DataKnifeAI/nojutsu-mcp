@@ -5,6 +5,7 @@ from __future__ import annotations
 import json
 import os
 import re
+from datetime import date
 from pathlib import Path
 from typing import Any
 
@@ -66,6 +67,8 @@ def delete_bill(bill_id: str) -> dict[str, str]:
 
 
 def list_items(kind: str) -> dict[str, Any]:
+    if kind not in KIND_KEYS:
+        raise StoreError(f"unknown kind: {kind}")
     keys = KIND_KEYS[kind]
     return {"items": [_pick(item, keys) for item in _load(kind)["items"]]}
 
@@ -109,7 +112,9 @@ def _load(kind: str) -> dict[str, Any]:
     items = parsed.get("items") if isinstance(parsed, dict) else None
     if not isinstance(items, list):
         raise StoreError(f"{kind} file unreadable")
-    return {"items": items}
+    extra = {k: v for k, v in parsed.items() if k != "items"}
+    extra["items"] = items
+    return extra
 
 
 def _save(kind: str, data: dict[str, Any]) -> None:
@@ -126,12 +131,15 @@ def _pick(item: Any, keys: tuple[str, ...]) -> dict[str, Any]:
     return {k: item[k] for k in keys if k in item}
 
 
-def _reject_amounts(payload: dict[str, Any]) -> None:
-    if not isinstance(payload, dict):
-        raise StoreError("identity only")
-    for key in AMOUNT_KEYS:
-        if key in payload and payload[key] is not None:
-            raise StoreError("identity only")
+def _reject_amounts(obj: Any) -> None:
+    if isinstance(obj, dict):
+        for key, value in obj.items():
+            if key in AMOUNT_KEYS and value is not None:
+                raise StoreError("identity only")
+            _reject_amounts(value)
+    elif isinstance(obj, list):
+        for value in obj:
+            _reject_amounts(value)
 
 
 def _slug(payload: dict[str, Any]) -> str:
@@ -166,10 +174,16 @@ def _status(payload: dict[str, Any], default: str) -> str:
     return status
 
 
-def _due(payload: dict[str, Any]) -> str:
+def _due(payload: dict[str, Any]) -> str | None:
     due = str(payload.get("due") or "").strip()
+    if not due:
+        return None
     if not DATE_RE.match(due):
         raise StoreError("due must be YYYY-MM-DD")
+    try:
+        date.fromisoformat(due)
+    except ValueError as exc:
+        raise StoreError("due must be YYYY-MM-DD") from exc
     return due
 
 
@@ -192,6 +206,8 @@ def _tasks(payload: dict[str, Any]) -> list[dict[str, Any]]:
 
 
 def _normalize(kind: str, payload: dict[str, Any]) -> dict[str, Any]:
+    if not isinstance(payload, dict):
+        raise StoreError("identity only")
     _reject_amounts(payload)
     if kind == "bills":
         return _normalize_bill(payload)
@@ -234,12 +250,14 @@ def _normalize_card(payload: dict[str, Any]) -> dict[str, Any]:
     item: dict[str, Any] = {
         "id": _slug(payload),
         "name": _name(payload),
-        "due": _due(payload),
         "status": _status(payload, "active"),
         "owners": _str_list(payload, "owners", ["household"]),
         "tags": _str_list(payload, "tags", []),
         "tasks": _tasks(payload),
     }
+    due = _due(payload)
+    if due:
+        item["due"] = due
     blurb = str(payload.get("blurb") or "").strip()
     if blurb:
         item["blurb"] = blurb
@@ -259,8 +277,8 @@ def _normalize_tool(payload: dict[str, Any]) -> dict[str, Any]:
         item["blurb"] = blurb
     url = str(payload.get("url") or "").strip()
     if url:
-        if not (url.startswith("https://") or url.startswith("http://")):
-            raise StoreError("url must be http(s)")
+        if not url.startswith("https://"):
+            raise StoreError("url must be https")
         item["url"] = url
     label = str(payload.get("linkLabel") or "").strip()
     if label:
