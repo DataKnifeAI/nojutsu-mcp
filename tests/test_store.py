@@ -59,6 +59,19 @@ def test_post_bill_rejects_amount(tmp_path: Path, monkeypatch: pytest.MonkeyPatc
             )
 
 
+def test_post_bill_keeps_welcome(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
+    path = tmp_path / "bills.json"
+    monkeypatch.setenv("NOJUTSU_MCP_BILLS_FILE", str(path))
+    path.write_text(
+        '{"welcome": "House and ranch bills — identities only.", "items": []}\n',
+        encoding="utf-8",
+    )
+    post_bill({"id": "well", "name": "Well", "place": "ranch", "cadence": "yearly", "dueDay": 1})
+    data = json.loads(path.read_text(encoding="utf-8"))
+    assert data["welcome"] == "House and ranch bills — identities only."
+    assert data["items"][0]["id"] == "well"
+
+
 def test_delete_bill(tmp_path: Path, monkeypatch: pytest.MonkeyPatch) -> None:
     monkeypatch.setenv("NOJUTSU_MCP_BILLS_FILE", str(tmp_path / "bills.json"))
     post_bill({"id": "well", "name": "Well", "place": "ranch", "cadence": "yearly", "dueDay": 1})

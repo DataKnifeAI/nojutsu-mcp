@@ -1,6 +1,6 @@
 # nojutsu-mcp
 
-Hermes MCP for the [Nojutsu](https://github.com/DataKnifeAI/nojutsu) household board. Post **bill identities** (name, house/ranch, cadence, due day, memo match). Amounts stay on Deckprism overlay — they are not accepted here.
+Hermes MCP for the [Nojutsu](https://github.com/DataKnifeAI/nojutsu) household board. Post **bill identities**, goals, projects, and catalog tools. Amounts stay on Deckprism overlay — they are not accepted here.
 
 Skip-graphic: no README hero yet.
 
@@ -8,12 +8,13 @@ Skip-graphic: no README hero yet.
 
 | Tool | Does |
 |------|------|
-| `list_bills` | Identities in the store (no amounts) |
-| `post_bill` | Upsert identity (`id`, `name`, `place`, `cadence`, `dueDay`, `match`) |
-| `delete_bill` | Remove by `id` |
-| `healthcheck` | Path and count |
+| `list_bills` / `post_bill` / `delete_bill` | Bill identities (`place`, `cadence`, `dueDay`, `match`) |
+| `list_goals` / `post_goal` / `delete_goal` | Goals (optional `due` YYYY-MM-DD, optional `tasks`) |
+| `list_projects` / `post_project` / `delete_project` | Projects (same shape as goals) |
+| `list_tools` / `post_tool` / `delete_tool` | Catalog tools (optional `https` url) |
+| `healthcheck` | Paths and counts |
 
-Store file: `NOJUTSU_MCP_BILLS_FILE` or `~/.config/nojutsu-mcp/bills.json`. Same item shape as Nojutsu `site/bills.json`. This slice is laptop stdio; live board merge is a later pair with overlay.
+Stores: `NOJUTSU_MCP_BILLS_FILE` / `GOALS` / `PROJECTS` / `TOOLS`, else `~/.config/nojutsu-mcp/{kind}.json`. Same item shapes as Nojutsu `site/bills.json` and `site/catalog.json`. Laptop stdio; live board merge is a later pair.
 
 ## Hermes
 
