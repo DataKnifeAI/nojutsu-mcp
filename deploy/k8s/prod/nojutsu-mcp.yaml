@@ -1,0 +1,116 @@
+apiVersion: v1
+kind: Namespace
+metadata:
+  name: mcp-servers
+---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: nojutsu-mcp-state
+  namespace: mcp-servers
+  labels:
+    app: nojutsu-mcp
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: truenas-csi-nfs
+  resources:
+    requests:
+      storage: 1Gi
+---
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: nojutsu-mcp
+  namespace: mcp-servers
+  labels:
+    app: nojutsu-mcp
+spec:
+  replicas: 1
+  strategy:
+    type: Recreate
+  selector:
+    matchLabels:
+      app: nojutsu-mcp
+  template:
+    metadata:
+      labels:
+        app: nojutsu-mcp
+    spec:
+      imagePullSecrets:
+        - name: harbor-registry-secret
+      securityContext:
+        runAsNonRoot: true
+        runAsUser: 10000
+        runAsGroup: 10000
+        seccompProfile:
+          type: RuntimeDefault
+      containers:
+        - name: mcp
+          image: harbor.dataknife.net/library/nojutsu-mcp:0.1.0
+          imagePullPolicy: IfNotPresent
+          env:
+            - name: MCP_TRANSPORT
+              value: http
+            - name: HOME
+              value: /data
+          ports:
+            - name: http
+              containerPort: 8000
+          readinessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 10
+          livenessProbe:
+            tcpSocket:
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 30
+          securityContext:
+            allowPrivilegeEscalation: false
+            capabilities:
+              drop: ["ALL"]
+          volumeMounts:
+            - name: state
+              mountPath: /data
+      volumes:
+        - name: state
+          persistentVolumeClaim:
+            claimName: nojutsu-mcp-state
+---
+apiVersion: v1
+kind: Service
+metadata:
+  name: nojutsu-mcp
+  namespace: mcp-servers
+  labels:
+    app: nojutsu-mcp
+spec:
+  type: ClusterIP
+  selector:
+    app: nojutsu-mcp
+  ports:
+    - name: http
+      port: 8000
+      targetPort: http
+---
+apiVersion: gateway.networking.k8s.io/v1
+kind: HTTPRoute
+metadata:
+  name: nojutsu-mcp
+  namespace: mcp-servers
+spec:
+  parentRefs:
+    - name: traefik-gateway
+      namespace: kube-system
+      sectionName: websecure
+  hostnames:
+    - nojutsu-mcp.dataknife.net
+  rules:
+    - matches:
+        - path:
+            type: PathPrefix
+            value: /
+      backendRefs:
+        - name: nojutsu-mcp
+          port: 8000

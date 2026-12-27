@@ -14,9 +14,13 @@ Skip-graphic: no README hero yet.
 | `list_tools` / `post_tool` / `delete_tool` | Catalog tools (optional `https` url) |
 | `healthcheck` | Paths and counts |
 
-Stores: `NOJUTSU_MCP_BILLS_FILE` / `GOALS` / `PROJECTS` / `TOOLS`, else `~/.config/nojutsu-mcp/{kind}.json`. Same item shapes as Nojutsu `site/bills.json` and `site/catalog.json`. Laptop stdio; live board merge is a later pair.
+Stores: `NOJUTSU_MCP_BILLS_FILE` / `GOALS` / `PROJECTS` / `TOOLS`, else `~/.config/nojutsu-mcp/{kind}.json`. Same item shapes as Nojutsu `site/bills.json` and `site/catalog.json`.
 
-## Hermes
+## Cluster
+
+Streamable HTTP in namespace `mcp-servers` (Harbor `library/nojutsu-mcp`). Manifests: `deploy/k8s/prod/nojutsu-mcp.yaml`. Point Hermes at `https://nojutsu-mcp.dataknife.net/mcp`. Do not run laptop stdio as the production path.
+
+## Hermes (stdio, laptop only)
 
 ```bash
 uv sync

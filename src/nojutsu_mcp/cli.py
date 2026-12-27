@@ -1,8 +1,9 @@
-"""Serve stdio MCP for Hermes."""
+"""Serve stdio or Streamable HTTP MCP for Hermes."""
 
 from __future__ import annotations
 
 import argparse
+import os
 import sys
 
 from nojutsu_mcp.tools import ToolError, healthcheck
@@ -14,8 +15,15 @@ def main(argv: list[str] | None = None) -> int:
         description="Nojutsu board MCP: post bill identities (no amounts).",
     )
     sub = parser.add_subparsers(dest="cmd")
-    serve = sub.add_parser("serve", help="stdio MCP (default)")
+    serve = sub.add_parser("serve", help="MCP server (stdio default)")
     serve.set_defaults(cmd="serve")
+    serve.add_argument(
+        "--http",
+        action="store_true",
+        help="Streamable HTTP on --host/--port (cluster). Default is stdio.",
+    )
+    serve.add_argument("--host", default=os.environ.get("MCP_HOST", "127.0.0.1"))
+    serve.add_argument("--port", type=int, default=int(os.environ.get("MCP_PORT", "8000")))
     health = sub.add_parser("health", help="print store path and count")
     health.set_defaults(cmd="health")
     args = parser.parse_args(argv)
@@ -23,7 +31,10 @@ def main(argv: list[str] | None = None) -> int:
     if cmd == "serve":
         from nojutsu_mcp.server import run
 
-        run()
+        if getattr(args, "http", False) or os.environ.get("MCP_TRANSPORT") == "http":
+            run(transport="http", host=args.host, port=args.port)
+        else:
+            run()
         return 0
     if cmd == "health":
         try:

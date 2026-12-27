@@ -182,5 +182,10 @@ def registered_tool_names() -> tuple[str, ...]:
     return TOOL_NAMES
 
 
-def run() -> None:
-    mcp.run(transport="stdio")
+def run(*, transport: str = "stdio", host: str = "127.0.0.1", port: int = 8000) -> None:
+    if transport == "http":
+        transport = "streamable-http"
+    if transport == "stdio":
+        mcp.run(transport="stdio")
+        return
+    build_mcp(host=host, port=port).run(transport=transport)

@@ -1,0 +1,9 @@
+# GitHub already ran lint/test. Harbor publish only.
+# Source: GitHub DataKnifeAI/nojutsu-mcp → gitlab.com/dk-raas/dkai/tools/nojutsu-mcp
+include:
+  - project: dk-raas/dkai/devops/sunobe
+    file:
+      - /gitlab/publish.yml
+
+variables:
+  IMAGE_NAME: nojutsu-mcp
