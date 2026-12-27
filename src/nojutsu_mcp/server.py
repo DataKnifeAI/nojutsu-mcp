@@ -185,6 +185,9 @@ def registered_tool_names() -> tuple[str, ...]:
 def run(*, transport: str = "stdio", host: str = "127.0.0.1", port: int = 8000) -> None:
     if transport == "http":
         transport = "streamable-http"
+    allowed = {"stdio", "streamable-http"}
+    if transport not in allowed:
+        raise ValueError(f"unknown transport: {transport}")
     if transport == "stdio":
         mcp.run(transport="stdio")
         return

@@ -23,7 +23,7 @@ def main(argv: list[str] | None = None) -> int:
         help="Streamable HTTP on --host/--port (cluster). Default is stdio.",
     )
     serve.add_argument("--host", default=os.environ.get("MCP_HOST", "127.0.0.1"))
-    serve.add_argument("--port", type=int, default=int(os.environ.get("MCP_PORT", "8000")))
+    serve.add_argument("--port", default=os.environ.get("MCP_PORT", "8000"))
     health = sub.add_parser("health", help="print store path and count")
     health.set_defaults(cmd="health")
     args = parser.parse_args(argv)
@@ -32,7 +32,7 @@ def main(argv: list[str] | None = None) -> int:
         from nojutsu_mcp.server import run
 
         if getattr(args, "http", False) or os.environ.get("MCP_TRANSPORT") == "http":
-            run(transport="http", host=args.host, port=args.port)
+            run(transport="http", host=args.host, port=int(args.port))
         else:
             run()
         return 0

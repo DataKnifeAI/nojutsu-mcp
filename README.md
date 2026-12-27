@@ -18,7 +18,7 @@ Stores: `NOJUTSU_MCP_BILLS_FILE` / `GOALS` / `PROJECTS` / `TOOLS`, else `~/.conf
 
 ## Cluster
 
-Streamable HTTP in namespace `mcp-servers` (Harbor `library/nojutsu-mcp`). Manifests: `deploy/k8s/prod/nojutsu-mcp.yaml`. Point Hermes at `https://nojutsu-mcp.dataknife.net/mcp`. Do not run laptop stdio as the production path.
+Streamable HTTP in namespace `mcp-servers` (Harbor `library/nojutsu-mcp`). Manifests: `deploy/k8s/prod/nojutsu-mcp.yaml`. ClusterIP only — no public HTTPRoute. Hermes on the same cluster talks to `http://nojutsu-mcp.mcp-servers.svc.cluster.local:8000/mcp`.
 
 ## Hermes (stdio, laptop only)
 
