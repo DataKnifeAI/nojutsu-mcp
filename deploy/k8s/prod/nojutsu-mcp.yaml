@@ -3,6 +3,20 @@ kind: Namespace
 metadata:
   name: mcp-servers
 ---
+apiVersion: v1
+kind: PersistentVolumeClaim
+metadata:
+  name: nojutsu-mcp-state
+  namespace: mcp-servers
+  labels:
+    app: nojutsu-mcp
+spec:
+  accessModes: ["ReadWriteOnce"]
+  storageClassName: truenas-csi-nfs
+  resources:
+    requests:
+      storage: 1Gi
+---
 apiVersion: apps/v1
 kind: Deployment
 metadata:
@@ -22,6 +36,7 @@ spec:
       labels:
         app: nojutsu-mcp
     spec:
+      # Copy harbor-registry-secret from hermes at apply (not in git).
       imagePullSecrets:
         - name: harbor-registry-secret
       securityContext:
@@ -32,12 +47,16 @@ spec:
           type: RuntimeDefault
       containers:
         - name: mcp
-          # Apply overlays Harbor 8-hex from publish; not a public route.
+          # Overlay Harbor 8-hex from publish at apply.
           image: harbor.dataknife.net/library/nojutsu-mcp:0.1.0
           imagePullPolicy: IfNotPresent
           env:
             - name: MCP_TRANSPORT
               value: http
+            - name: MCP_HOST
+              value: "0.0.0.0"
+            - name: MCP_PORT
+              value: "8000"
             - name: HOME
               value: /data
           ports:
@@ -62,7 +81,8 @@ spec:
               mountPath: /data
       volumes:
         - name: state
-          emptyDir: {}
+          persistentVolumeClaim:
+            claimName: nojutsu-mcp-state
 ---
 apiVersion: v1
 kind: Service

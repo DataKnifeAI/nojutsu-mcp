@@ -17,4 +17,4 @@ ENV HOME=/data
 
 USER 10000:10000
 EXPOSE 8000
-ENTRYPOINT ["nojutsu-mcp", "serve", "--http", "--host", "0.0.0.0", "--port", "8000"]
+ENTRYPOINT ["nojutsu-mcp", "serve", "--http"]

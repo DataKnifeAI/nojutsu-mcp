@@ -32,7 +32,12 @@ def main(argv: list[str] | None = None) -> int:
         from nojutsu_mcp.server import run
 
         if getattr(args, "http", False) or os.environ.get("MCP_TRANSPORT") == "http":
-            run(transport="http", host=args.host, port=int(args.port))
+            try:
+                port = int(args.port)
+            except (TypeError, ValueError):
+                print("nojutsu-mcp: invalid --port / MCP_PORT", file=sys.stderr)
+                return 2
+            run(transport="http", host=args.host, port=port)
         else:
             run()
         return 0
